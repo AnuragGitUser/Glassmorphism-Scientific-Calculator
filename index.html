@@ -116,17 +116,24 @@
       min-width: 0;
     }
 
-    /* =============== TRIGONOMETRY POPOVER (SHADCN STYLE) =============== */
-    .trig-tab {
+    /* =============== TRIGONOMETRY & FUNCTION POPOVERS (SHADCN STYLE) =============== */
+    .sci-menus-row {
         grid-column: span 4;
-        position: relative; /* Anchor for absolute child */
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
         margin-bottom: 8px;
         z-index: 50;
+    }
+    .trig-tab {
+        position: relative; /* Anchor for absolute child */
+        min-width: 0;
     }
     .trig-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        height: 100%;
         padding: 12px 16px;
         background: var(--glass);
         border: 1px solid var(--glass-border);
@@ -136,11 +143,29 @@
         color: #a1a1aa;
         font-size: 0.9rem;
         font-weight: 500;
+        white-space: nowrap;
+    }
+    .trig-header > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .trig-header:hover { background: var(--glass-heavy); color: #fff; }
-    .trig-header i.arrow { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .trig-header i.arrow { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex-shrink: 0; }
     .trig-header.open { border-color: var(--accent); color: #fff; }
     .trig-header.open i.arrow { transform: rotate(180deg); }
+
+    .func-logo {
+        font-family: 'Brush Script MT', 'Segoe Script', 'Apple Chancery', 'Lucida Calligraphy', 'Georgia', cursive, serif;
+        font-style: italic;
+        font-size: 1.3rem;
+        line-height: 1;
+        font-weight: 400;
+        display: inline-block;
+        padding-right: 2px;
+    }
 
     .trig-content {
         display: none;
@@ -234,6 +259,9 @@
       .btn-grid button { border-radius: 8px; font-size: 1.1rem; min-height: 54px; }
       .dual-inputs { grid-template-columns: 1fr; }
       .tool-container { padding: 20px; }
+      .trig-header { padding: 10px 10px; font-size: 0.82rem; }
+      .trig-content { padding: 8px; gap: 6px; }
+      .trig-content button { font-size: 0.78rem; min-height: 42px; }
     }
   </style>
 </head>
@@ -281,20 +309,39 @@
     <section class="panel" id="panel-scientific">
       <div class="btn-grid sci-grid">
         
-        <!-- Trigonometry Overlapping Popover -->
-        <div class="trig-tab">
-            <div class="trig-header" id="trig-toggle">
-                <span><i class="ri-triangle-line"></i> Trigonometry</span>
-                <i class="ri-arrow-down-s-line arrow"></i>
-            </div>
-            <div class="trig-content" id="trig-panel">
-                <button data-key="sin(">sin</button>
-                <button data-key="cos(">cos</button>
-                <button data-key="tan(">tan</button>
-                <button data-key="cosec(">csc</button>
-                <button data-key="sec(">sec</button>
-                <button data-key="cot(">cot</button>
-            </div>
+        <!-- Trigonometry & Function Popovers Row -->
+        <div class="sci-menus-row">
+          <!-- Trigonometry Overlapping Popover -->
+          <div class="trig-tab">
+              <div class="trig-header" id="trig-toggle">
+                  <span><i class="ri-triangle-line"></i> Trigonometry</span>
+                  <i class="ri-arrow-down-s-line arrow"></i>
+              </div>
+              <div class="trig-content" id="trig-panel">
+                  <button data-key="sin(">sin</button>
+                  <button data-key="cos(">cos</button>
+                  <button data-key="tan(">tan</button>
+                  <button data-key="cosec(">csc</button>
+                  <button data-key="sec(">sec</button>
+                  <button data-key="cot(">cot</button>
+              </div>
+          </div>
+
+          <!-- Function Overlapping Popover -->
+          <div class="trig-tab">
+              <div class="trig-header" id="func-toggle">
+                  <span><span class="func-logo">f</span> Function</span>
+                  <i class="ri-arrow-down-s-line arrow"></i>
+              </div>
+              <div class="trig-content" id="func-panel">
+                  <button data-key="abs(">|x|</button>
+                  <button data-key="floor(">⌊x⌋</button>
+                  <button data-key="ceil(">⌈x⌉</button>
+                  <button data-key="rand">rand</button>
+                  <button data-key="dms">→dms</button>
+                  <button data-key="deg">→deg</button>
+              </div>
+          </div>
         </div>
 
         <button data-key="π">π</button>
@@ -417,68 +464,162 @@
       };
     });
 
-    /* Popover Logic: Trigonometry */
+    /* Popover Logic: Trigonometry & Function */
     const trigToggle = document.getElementById('trig-toggle');
     const trigPanel = document.getElementById('trig-panel');
-    
-    trigToggle.onclick = (e) => {
-        e.stopPropagation();
-        trigToggle.classList.toggle('open');
-        trigPanel.classList.toggle('show');
-    };
+    const funcToggle = document.getElementById('func-toggle');
+    const funcPanel = document.getElementById('func-panel');
 
-    // Close popover when clicking outside
-    window.onclick = () => {
+    function closeAllPopovers() {
         trigToggle.classList.remove('open');
         trigPanel.classList.remove('show');
+        funcToggle.classList.remove('open');
+        funcPanel.classList.remove('show');
+    }
+
+    trigToggle.onclick = (e) => {
+        e.stopPropagation();
+        const isOpen = trigPanel.classList.contains('show');
+        closeAllPopovers();
+        if (!isOpen) {
+            trigToggle.classList.add('open');
+            trigPanel.classList.add('show');
+        }
     };
+
+    funcToggle.onclick = (e) => {
+        e.stopPropagation();
+        const isOpen = funcPanel.classList.contains('show');
+        closeAllPopovers();
+        if (!isOpen) {
+            funcToggle.classList.add('open');
+            funcPanel.classList.add('show');
+        }
+    };
+
+    // Close popovers when clicking outside
+    window.onclick = () => closeAllPopovers();
 
     /* Calculator Logic */
     const display = document.getElementById('display');
     let expr = "";
     const operators = ['+', '-', '*', '/', '.', '^', '^2'];
 
+    function evaluateExpression(rawExpr) {
+      let processed = rawExpr.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI').replace(/\be\b/g, 'Math.E');
+      processed = processed.replace(/cosec\(/g, '(1/Math.sin(').replace(/sec\(/g, '(1/Math.cos(').replace(/cot\(/g, '(1/Math.tan(');
+      processed = processed.replace(/sin\(/g, 'Math.sin(').replace(/cos\(/g, 'Math.cos(').replace(/tan\(/g, 'Math.tan(');
+      processed = processed.replace(/log\(/g, 'Math.log10(').replace(/ln\(/g, 'Math.log(').replace(/√\(/g, 'Math.sqrt(');
+      processed = processed.replace(/abs\(/g, 'Math.abs(').replace(/floor\(/g, 'Math.floor(').replace(/ceil\(/g, 'Math.ceil(');
+      processed = processed.replace(/10\^/g, '10**');
+      processed = processed.replace(/(\d+)!/g, (match, n) => {
+          let f = 1; for (let i = 1; i <= n; i++) f *= i; return f;
+      });
+      const openBrackets = (processed.match(/\(/g) || []).length;
+      const closeBrackets = (processed.match(/\)/g) || []).length;
+      for(let i = 0; i < (openBrackets - closeBrackets); i++) processed += ')';
+      return eval(processed);
+    }
+
+    function decimalToDMS(dec) {
+      const sign = dec < 0 ? -1 : 1;
+      const absVal = Math.abs(dec);
+      const deg = Math.floor(absVal);
+      const minFloat = (absVal - deg) * 60;
+      const min = Math.floor(minFloat);
+      const sec = (minFloat - min) * 60;
+      return sign * (deg + min / 100 + sec / 10000);
+    }
+
+    function dmsToDecimal(dms) {
+      const sign = dms < 0 ? -1 : 1;
+      const absVal = Math.abs(dms);
+      const deg = Math.floor(absVal);
+      const rem = (absVal - deg) * 100;
+      const min = Math.floor(rem + 1e-10);
+      const sec = (rem - min) * 100;
+      return sign * (deg + min / 60 + sec / 3600);
+    }
+
+    function handleCalcKey(key) {
+      const lastChar = expr.slice(-1);
+
+      if (key === 'C') { expr = ""; }
+      else if (key === 'back') { expr = expr.slice(0, -1); }
+      else if (key === 'rand') {
+        expr += parseFloat(Math.random().toFixed(6)).toString();
+      }
+      else if (key === 'dms') {
+        try {
+          if (!expr) return;
+          const val = evaluateExpression(expr);
+          const result = decimalToDMS(val);
+          expr = Number.isFinite(result) ? parseFloat(result.toFixed(8)).toString() : "Error";
+        } catch { expr = "Error"; }
+      }
+      else if (key === 'deg') {
+        try {
+          if (!expr) return;
+          const val = evaluateExpression(expr);
+          const result = dmsToDecimal(val);
+          expr = Number.isFinite(result) ? parseFloat(result.toFixed(8)).toString() : "Error";
+        } catch { expr = "Error"; }
+      }
+      else if (key === '=') {
+        try {
+          if (!expr) return;
+          let result = evaluateExpression(expr);
+          expr = Number.isFinite(result) ? parseFloat(result.toFixed(8)).toString() : "Error";
+        } catch { expr = "Error"; }
+      } 
+      else {
+        if (operators.includes(key) && operators.includes(lastChar)) return;
+        if (key === '^2') expr += "**2";
+        else if (key === '^') expr += "**";
+        else expr += key;
+      }
+      display.innerText = expr || "0";
+    }
+
     document.querySelectorAll('button[data-key]').forEach(btn => {
       btn.onclick = (e) => {
         if (btn.closest('.trig-content')) e.stopPropagation(); // Keep panel open on click if preferred
         
-        const key = btn.dataset.key;
-        const lastChar = expr.slice(-1);
-
-        if (key === 'C') { expr = ""; }
-        else if (key === 'back') { expr = expr.slice(0, -1); }
-        else if (key === '=') {
-          try {
-            if (!expr) return;
-            let processed = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI').replace(/e/g, 'Math.E');
-            processed = processed.replace(/sin\(/g, 'Math.sin(').replace(/cos\(/g, 'Math.cos(').replace(/tan\(/g, 'Math.tan(');
-            processed = processed.replace(/cosec\(/g, '(1/Math.sin(').replace(/sec\(/g, '(1/Math.cos(').replace(/cot\(/g, '(1/Math.tan(');
-            processed = processed.replace(/log\(/g, 'Math.log10(').replace(/ln\(/g, 'Math.log(').replace(/√\(/g, 'Math.sqrt(');
-            processed = processed.replace(/10\^/g, '10**');
-            processed = processed.replace(/(\d+)!/g, (match, n) => {
-                let f = 1; for (let i = 1; i <= n; i++) f *= i; return f;
-            });
-            const openBrackets = (processed.match(/\(/g) || []).length;
-            const closeBrackets = (processed.match(/\)/g) || []).length;
-            for(let i = 0; i < (openBrackets - closeBrackets); i++) processed += ')';
-            let result = eval(processed);
-            expr = Number.isFinite(result) ? parseFloat(result.toFixed(8)).toString() : "Error";
-          } catch { expr = "Error"; }
-        } 
-        else {
-          if (operators.includes(key) && operators.includes(lastChar)) return;
-          if (key === '^2') expr += "**2";
-          else if (key === '^') expr += "**";
-          else expr += key;
-        }
-        display.innerText = expr || "0";
+        handleCalcKey(btn.dataset.key);
         
-        // Auto-close trig panel after selecting a function
+        // Auto-close trig/function panel after selecting a function
         if (btn.closest('.trig-content')) {
-            trigToggle.classList.remove('open');
-            trigPanel.classList.remove('show');
+            closeAllPopovers();
         }
       };
+    });
+
+    /* Keyboard & Numpad Support */
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (displaySection.classList.contains('hidden')) return;
+
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) {
+        e.preventDefault();
+        handleCalcKey(k);
+      } else if (k === '.' || k === '+' || k === '-' || k === '*' || k === '/' || k === '(' || k === ')') {
+        e.preventDefault();
+        handleCalcKey(k);
+      } else if (k === 'Enter' || k === '=') {
+        e.preventDefault();
+        handleCalcKey('=');
+      } else if (k === 'Backspace') {
+        e.preventDefault();
+        handleCalcKey('back');
+      } else if (k === 'Escape' || k === 'Delete' || k === 'c' || k === 'C') {
+        e.preventDefault();
+        handleCalcKey('C');
+      } else if (k === '^') {
+        e.preventDefault();
+        handleCalcKey('^');
+      }
     });
 
     /* Converter Logic */
